@@ -1,0 +1,7 @@
+user_timezone: "America/Chicago"
+display_timezones:
+  - "America/New_York"
+  - "Europe/London"
+  - "Asia/Tokyo"
+  - "America/Los_Angeles"
+  - "UTC"

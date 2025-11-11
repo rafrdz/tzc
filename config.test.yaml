@@ -1,0 +1,5 @@
+user_timezone: "Europe/Paris"
+display_timezones:
+  - "UTC"
+  - "America/New_York"
+  - "Asia/Shanghai"

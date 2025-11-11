@@ -1,0 +1,8 @@
+user_timezone: "UTC"
+display_timezones:
+  - "Asia/Tokyo"           # UTC+9
+  - "America/New_York"     # UTC-5
+  - "Europe/London"        # UTC+0
+  - "America/Los_Angeles"  # UTC-8
+  - "Australia/Sydney"     # UTC+11
+  - "Asia/Kolkata"         # UTC+5:30
