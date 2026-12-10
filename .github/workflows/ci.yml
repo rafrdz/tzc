@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make check
+      - name: Smoke-test the published release
+        if: github.event_name == 'release'
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GOPRIVATE: github.com/${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          gh auth setup-git --hostname github.com
+          export GOBIN="$RUNNER_TEMP/tzc-bin"
+          go install "github.com/$GITHUB_REPOSITORY@$RELEASE_TAG"
+          expected="tzc version $RELEASE_TAG"
+          flag_output=$("$GOBIN/tzc" --version)
+          command_output=$("$GOBIN/tzc" version)
+          if [[ "$flag_output" != "$expected" || "$command_output" != "$expected" ]]; then
+            printf 'Expected both version commands to print %s; got --version: %s; version: %s\n' \
+              "$expected" "$flag_output" "$command_output" >&2
+            exit 1
+          fi
